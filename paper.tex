@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+
+\title{Curvature Entropy Phonon Transfer Bound}
+\author{Vladimir Kulanov}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize an order-theoretic transfer bound in Lean 4. Five natural-number quantities, named curvature, phonon, entropy, radiation, and mass, are connected by four assumed inequalities. Transitivity then bounds curvature by mass. The result is mathematically exact but conditional: the formalization establishes no physical relationship among the quantities and supplies no empirical justification for the assumptions.
+\end{abstract}
+
+\section{Introduction \& Motivation}
+
+A proposed transfer bound may involve several intermediate quantities. Separating its mathematical implication from the justification of each intermediate comparison makes the scope of the claim clear. Here the names of the quantities suggest a possible scientific application, but the theorem concerns only the order on natural numbers. It proves that a chain of four upper bounds yields an upper bound between its endpoints.
+
+Lean 4 provides a machine-checkable statement of this implication \cite{lean4}. The proof uses \texttt{omega}, a tactic for decidable linear arithmetic; the relevant arithmetic is a simple instance of transitivity, within the domain of Presburger arithmetic \cite{presburger}.
+
+\section{Mathematical Model \& Definitions}
+
+Let
+$$
+c,p,e,r,m\in\mathbb{N}
+$$
+denote, respectively, curvature, phonon, entropy, radiation, and mass. The model assumes
+\begin{align}
+c&\leq p, \label{eq:cp}\\
+p&\leq e, \label{eq:pe}\\
+e&\leq r, \label{eq:er}\\
+r&\leq m. \label{eq:rm}
+\end{align}
+Its target bound is $c\leq m$.
+
+These are abstract natural-number quantities. In particular, their names do not define physical units, measurement procedures, or constitutive laws. Applying the theorem to measured quantities would require a justified encoding into $\mathbb{N}$ and independent evidence for inequalities \eqref{eq:cp}--\eqref{eq:rm}.
+
+\section{Main Theorem \& Proof Sketch}
+
+\begin{theorem}[Curvature entropy phonon transfer bound]
+For all $c,p,e,r,m\in\mathbb{N}$, if $c\leq p$, $p\leq e$, $e\leq r$, and $r\leq m$, then $c\leq m$.
+\end{theorem}
+
+\begin{proof}
+By transitivity of $\leq$, the first two hypotheses give $c\leq e$. Combining this with $e\leq r$ gives $c\leq r$. Combining that result with $r\leq m$ gives $c\leq m$.
+\end{proof}
+
+The conclusion is conditional on all four comparisons. No additional property of natural numbers beyond the transitivity of their order is needed for the paper proof.
+
+\section{Formalization Architecture in Lean 4}
+
+The complete contents of \texttt{Proof.lean} are:
+
+\begin{verbatim}
+import Lean
+
+theorem curvature_entropy_phonon_transfer_bound
+    (curvature phonon entropy radiation mass : Nat)
+    (h_curvature_phonon : curvature ≤ phonon)
+    (h_phonon_entropy : phonon ≤ entropy)
+    (h_entropy_radiation : entropy ≤ radiation)
+    (h_radiation_mass : radiation ≤ mass) :
+    curvature ≤ mass := by
+  omega
+\end{verbatim}
+
+The five parameters have type \texttt{Nat}. Each named hypothesis represents one edge of the inequality chain, and the theorem's return type represents its endpoint bound. The \texttt{omega} invocation discharges the resulting arithmetic goal. Its use does not add any physical assumptions: the four inequalities appear explicitly as hypotheses.
+
+\section{Examples \& Limitations}
+
+For $c=1$, $p=2$, $e=4$, $r=4$, and $m=7$, every hypothesis holds and the conclusion is $1\leq 7$. Equality at an intermediate step is permitted.
+
+An intermediate hypothesis cannot simply be discarded. For example, take $c=p=1$ and $e=r=m=0$. Then $c\leq p$, $e\leq r$, and $r\leq m$ hold, but $p\leq e$ and the desired conclusion $c\leq m$ are false.
+
+The theorem neither estimates numerical values nor establishes that curvature, phonon, entropy, radiation, and mass are physically comparable. It also supplies no uncertainty model. Any scientific use of the bound must address those matters separately.
+
+\section{Verification \& Reproducibility}
+
+Save the displayed source as \texttt{Proof.lean} in a Lean 4 Lake project whose build configuration includes that module. From the project root, run:
+
+\begin{verbatim}
+lake build
+\end{verbatim}
+
+A successful build checks the theorem against the project's installed Lean version. The displayed proof contains zero \texttt{sorry} placeholders. If the project does not include \texttt{Proof.lean} in its build targets, \texttt{lake build} alone does not verify this file; it must first be added to a target or checked explicitly.
+
+\section{References}
+
+\begin{thebibliography}{9}
+
+\bibitem{lean4}
+L. de Moura and S. Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Automated Deduction---CADE 28}, Lecture Notes in Computer Science, vol.~12699,
+Springer, 2021, pp.~625--635.
+
+\bibitem{presburger}
+M. Presburger,
+``Über die Vollständigkeit eines gewissen Systems der Arithmetik ganzer Zahlen, in welchem die Addition als einzige Operation hervortritt,''
+in \emph{Comptes Rendus du I Congrès des Mathématiciens des Pays Slaves},
+1929, pp.~92--101.
+
+\end{thebibliography}
+
+\end{document}
